@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cabritos Global | Calculadora de Frete</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+          /* Paleta Ultra-Premium (Tendência 2024/2025) */
+          --primary: #020617;        /* Slate 950 - Preto super profundo */
+          --primary-light: #1e293b;  
+          --accent: #6366f1;         /* Indigo vibrante e sofisticado */
+          --accent-hover: #4f46e5;   
+          --success: #10b981;        
+          --success-bg: #ecfdf5;     /* Fundo esmeralda super claro */
+          --success-border: #a7f3d0;
+          --success-text: #047857;
+          
+          /* Textos e Superfícies */
+          --text-main: #0f172a;
+          --text-muted: #64748b;
+          --text-muted-dark: #8b92a5;
+          --text-on-dark: #ffffff;
+          --bg: #f8fafc;
+          --surface: rgba(255, 255, 255, 0.95); /* Branco translúcido para o card */
+          
+          /* Sistema de Sombras Avançado (Diffused Shadows) */
+          --shadow-float: 0 10px 25px -5px rgba(99, 102, 241, 0.4), 0 8px 10px -6px rgba(99, 102, 241, 0.2);
+          --shadow-float-back: 0 8px 20px -5px rgba(0, 0, 0, 0.3);
+          --shadow-card-idle: 0 4px 6px -1px rgba(0,0,0,0.03), 0 2px 4px -2px rgba(0,0,0,0.03);
+          --shadow-card-hover: 0 25px 50px -12px rgba(0,0,0,0.15), 0 0 0 1px rgba(99, 102, 241, 0.1);
+          
+          /* Animação Elástica (Spring) */
+          --spring-easing: cubic-bezier(0.34, 1.56, 0.64, 1);
+          --smooth-easing: cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+        }
+
+        body {
+          font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+          /* Mesh gradient super sutil para o fundo */
+          background-color: var(--bg);
+          background-image: radial-gradient(circle at 100% 0%, #e0e7ff 0%, transparent 25%),
+                            radial-gradient(circle at 0% 100%, #f1f5f9 0%, transparent 25%);
+          background-attachment: fixed;
+          color: var(--text-main);
+          min-height: 100vh;
+          display: flex;
+          flex-direction: column;
+          -webkit-font-smoothing: antialiased;
+          -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+          max-width: 1200px; /* Largura padrão de site para o cabeçalho/FAQ/rodapé */
+          margin: 0 auto;
+          padding: 0 24px;
+          width: 100%;
+        }
+
+        /* Header - Efeito Glassmorphism Puro */
+        header {
+          background: rgba(2, 6, 23, 0.75); /* Fundo translúcido */
+          backdrop-filter: blur(16px);
+          -webkit-backdrop-filter: blur(16px);
+          border-bottom: 1px solid rgba(255,255,255,0.05);
+          color: white;
+          padding: 1.2rem 0;
+          box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+          position: sticky; /* Sticky para mais cara de site */
+          top: 0;
+          z-index: 100;
+        }
+
+        .nav-wrapper {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+
+        .logo {
+          font-size: 1.5rem;
+          font-weight: 800;
+          letter-spacing: -1px;
+          background: linear-gradient(135deg, #ffffff 0%, #a5b4fc 100%);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+        }
+
+        .header-right {
+          display: flex;
+          align-items: center;
+          gap: 16px;
+        }
+
+        /* Visor de câmbio inspirado no print original */
+        .badge-dolar {
+          background-color: rgba(36, 39, 51, 0.6);
+          color: var(--text-muted-dark);
+          padding: 6px 14px;
+          border-radius: 20px;
+          font-size: 0.8rem;
+          font-weight: 600;
+          border: 1px solid rgba(255, 255, 255, 0.05);
+          backdrop-filter: blur(5px);
+        }
+
+        .badge-dolar span {
+          color: #00e676; /* Verde do dólar no print */
+          margin-left: 4px;
+        }
+
+        /* Botão de Voltar Flutuante Moderno */
+        .btn-back {
+          text-decoration: none;
+          color: white;
+          background: rgba(255, 255, 255, 0.1);
+          padding: 10px 20px;
+          border-radius: 50px;
+          font-size: 0.9rem;
+          font-weight: 600;
+          backdrop-filter: blur(10px);
+          -webkit-backdrop-filter: blur(10px);
+          border: 1px solid rgba(255, 255, 255, 0.15);
+          transition: all 0.4s var(--spring-easing);
+          box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+
+        .btn-back:hover {
+          background: rgba(255, 255, 255, 0.2);
+          transform: translateY(-4px) scale(1.02);
+          box-shadow: var(--shadow-float-back);
+        }
+
+        /* Layout Principal */
+        .main-content {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: flex-start;
+          padding: 60px 20px; /* Espaçamento superior maior para o sticky header */
+        }
+
+        /* Card da Calculadora ULTRA-PREMIUM */
+        .calculator-card {
+          background: var(--surface);
+          backdrop-filter: blur(20px);
+          -webkit-backdrop-filter: blur(20px);
+          padding: 3.5rem 3rem;
+          border-radius: 28px;
+          box-shadow: var(--shadow-card-idle);
+          width: 100%;
+          max-width: 550px; /* Centralizei a calculadora */
+          text-align: center;
+          border: 1px solid rgba(255, 255, 255, 0.8);
+          position: relative;
+          transition: all 0.5s var(--smooth-easing);
+          margin-bottom: 50px; /* Espaço para o FAQ */
+        }
+
+        /* Borda interna luminosa (Inner Glow Border) */
+        .calculator-card::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          border-radius: 28px;
+          padding: 2px;
+          background: linear-gradient(135deg, rgba(255,255,255,0.8), rgba(255,255,255,0) 50%);
+          -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+          -webkit-mask-composite: xor;
+          mask-composite: exclude;
+          pointer-events: none;
+          z-index: 10;
+        }
+
+        .calculator-card:hover {
+          transform: translateY(-8px);
+          box-shadow: var(--shadow-card-hover);
+        }
+
+        h2 {
+          color: var(--primary);
+          margin-bottom: 12px;
+          font-weight: 800;
+          font-size: 2rem;
+          letter-spacing: -1px;
+          background: linear-gradient(135deg, #020617 0%, #334155 100%);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+        }
+
+        p {
+          color: var(--text-muted);
+          margin-bottom: 35px;
+          font-size: 1.05rem;
+          line-height: 1.6;
+        }
+
+        /* Inputs Modernizados (Estilo Stripe/Vercel) */
+        input {
+          width: 100%;
+          padding: 18px;
+          background-color: #f8fafc;
+          border: 2px solid #e2e8f0;
+          border-radius: 16px;
+          font-size: 1.15rem;
+          font-weight: 600;
+          text-align: center;
+          margin-bottom: 24px;
+          color: var(--text-main);
+          outline: none;
+          transition: all 0.3s var(--smooth-easing);
+          box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        input::placeholder {
+          color: #94a3b8;
+          font-weight: 500;
+        }
+
+        input:focus {
+          background-color: #ffffff;
+          border-color: var(--accent);
+          box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15), inset 0 2px 4px rgba(0,0,0,0.01);
+          transform: translateY(-2px);
+        }
+
+        /* Botão de Calcular Flutuante Aprimorado */
+        .btn-calc {
+          width: 100%;
+          background: var(--accent);
+          color: white;
+          border: 1px solid rgba(255,255,255,0.1);
+          padding: 18px;
+          border-radius: 16px;
+          font-weight: 700;
+          font-size: 1.15rem;
+          cursor: pointer;
+          letter-spacing: 0.5px;
+          transition: all 0.4s var(--spring-easing);
+          box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.2);
+        }
+
+        .btn-calc:hover {
+          background: var(--accent-hover);
+          transform: translateY(-4px) scale(1.01);
+          box-shadow: var(--shadow-float);
+        }
+
+        .btn-calc:active {
+          transform: translateY(-1px) scale(0.98);
+        }
+
+        /* Caixa de Resultado - Efeito Recibo/Neon */
+        .result-box {
+          margin-top: 35px;
+          text-align: left;
+          display: none;
+          border-top: 3px dashed #e2e8f0;
+          padding-top: 30px;
+          animation: slideDownSpring 0.6s var(--spring-easing) forwards;
+          transform-origin: top;
+        }
+
+        @keyframes slideDownSpring {
+          0% { opacity: 0; transform: translateY(-20px) scale(0.95); }
+          100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .location-info {
+          font-size: 1rem;
+          color: var(--text-muted);
+          margin-bottom: 12px;
+          font-weight: 600;
+        }
+
+        .region-badge {
+          display: inline-block;
+          background: rgba(99, 102, 241, 0.1);
+          color: var(--accent);
+          padding: 8px 14px;
+          border-radius: 8px;
+          font-size: 0.8rem;
+          font-weight: 800;
+          letter-spacing: 1px;
+          text-transform: uppercase;
+          margin-bottom: 24px;
+          border: 1px solid rgba(99, 102, 241, 0.15);
+        }
+
+        .frete-price {
+          font-size: 2.3rem;
+          color: var(--success-text);
+          font-weight: 800;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          letter-spacing: -1.5px;
+          background: var(--success-bg);
+          padding: 18px 20px;
+          border-radius: 16px;
+          border: 1px solid var(--success-border);
+          box-shadow: inset 0 2px 4px rgba(255,255,255,0.5), 0 4px 6px rgba(16, 185, 129, 0.05);
+        }
+
+        .frete-label {
+          font-size: 1.15rem;
+          color: var(--text-main);
+          font-weight: 700;
+          letter-spacing: normal;
+        }
+
+        /* Loader Refinado */
+        .loader {
+          width: 36px;
+          height: 36px;
+          border: 4px solid rgba(99, 102, 241, 0.15);
+          border-top: 4px solid var(--accent);
+          border-radius: 50%;
+          animation: spin 0.8s var(--smooth-easing) infinite;
+          margin: 30px auto;
+          display: none;
+        }
+
+        @keyframes spin {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
+        }
+
+        /* NOVA SEÇÃO: FAQ (Perguntas Frequentes) */
+        .faq-section {
+          width: 100%;
+          max-width: 900px;
+          margin: 0 auto;
+          text-align: left;
+        }
+
+        .faq-container {
+          background-color: var(--surface);
+          border-radius: 20px;
+          padding: 40px;
+          box-shadow: var(--shadow-card-idle);
+          border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .faq-container h3 {
+          font-weight: 800;
+          font-size: 1.6rem;
+          margin-bottom: 30px;
+          color: var(--primary);
+          letter-spacing: -0.8px;
+          text-align: center;
+        }
+
+        .faq-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+          gap: 25px;
+        }
+
+        .faq-item {
+          background-color: #f8fafc;
+          padding: 25px;
+          border-radius: 16px;
+          border: 1px solid #e2e8f0;
+          transition: all 0.3s var(--smooth-easing);
+        }
+
+        .faq-item:hover {
+          background-color: #ffffff;
+          border-color: rgba(99, 102, 241, 0.1);
+          transform: translateY(-3px);
+          box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.02);
+        }
+
+        .faq-item h4 {
+          font-weight: 700;
+          font-size: 1.1rem;
+          color: var(--primary);
+          margin-bottom: 12px;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+
+        .faq-item h4::before {
+          content: '✔';
+          color: var(--success);
+          font-size: 1rem;
+          font-weight: 800;
+        }
+
+        .faq-item p {
+          color: var(--text-muted);
+          margin-bottom: 0;
+          font-size: 0.95rem;
+          line-height: 1.6;
+          padding-left: 25px; /* Alinha o texto com a pergunta após o ícone */
+        }
+
+        /* NOVO RODAPÉ */
+        footer {
+          background-color: var(--primary);
+          color: var(--text-on-dark);
+          padding: 40px 0;
+          border-top: 1px solid rgba(255,255,255,0.05);
+          margin-top: 60px;
+        }
+
+        .footer-content {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 15px;
+          text-align: center;
+        }
+
+        .footer-logo {
+          font-weight: 800;
+          font-size: 1.2rem;
+          letter-spacing: -0.8px;
+          color: var(--text-on-dark);
+        }
+
+        .footer-copyright {
+          color: var(--text-muted-dark);
+          font-size: 0.8rem;
+          opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container nav-wrapper">
+        <div class="logo">🐐 Cabritos Global</div>
+        
+        <div class="header-right">
+            <div class="badge-dolar">us USD: <span>R$ 5,26</span></div>
+            <a href="vitrine.html" class="btn-back">⬅ Voltar à Loja</a>
+        </div>
+    </div>
+</header>
+
+<div class="main-content">
+    
+    <div class="calculator-card">
+        <h2>Calculadora de Frete</h2>
+        <p>Informe seu CEP para calcular o custo de envio exato para sua região.</p>
+
+        <input type="text" id="cepInput" placeholder="00000-000" maxlength="9" autocomplete="off">
+
+        <button class="btn-calc" onclick="calcularFrete()">
+            Consultar Valor
+        </button>
+
+        <div id="loading" class="loader"></div>
+        <div id="resultado" class="result-box"></div>
+    </div>
+    
+    <div class="faq-section">
+        <div class="faq-container">
+            <h3>Dúvidas Frequentes</h3>
+            
+            <div class="faq-grid">
+                <div class="faq-item">
+                    <h4>Quanto tempo demora a entrega?</h4>
+                    <p>O prazo varia conforme sua localização. Frete Grátis para Mogi das Cruzes costuma levar 1 dia útil. Outras regiões podem levar de 2 a 12 dias úteis.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h4>Como recebo o meu código de rastreamento?</h4>
+                    <p>Assim que o pedido for despachado, você receberá um e-mail com o link de rastreio e as instruções para acompanhar a entrega.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h4>Quais são as transportadoras utilizadas?</h4>
+                    <p>Utilizamos uma rede de parceiros logísticos, incluindo Correios e transportadoras privadas certificadas, para garantir a entrega mais rápida e segura para sua região.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h4>O que acontece se eu não estiver em casa?</h4>
+                    <p>Nossos parceiros realizam até três tentativas de entrega. Após isso, o pedido pode retornar ao nosso centro de distribuição ou ficar disponível para retirada em uma agência próxima.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    <div class="container footer-content">
+        <div class="footer-logo">🐐 Cabritos Global</div>
+        <div class="footer-copyright">
+            © 2024 Cabritos Global Ltda. Todos os direitos reservados.
+        </div>
+    </div>
+</footer>
+
+<script>
+    async function calcularFrete() {
+        const cepInput = document.getElementById('cepInput').value.replace(/\D/g, '');
+        const resultBox = document.getElementById('resultado');
+        const loader = document.getElementById('loading');
+
+        if (cepInput.length !== 8) {
+            alert("Por favor, digite um CEP válido com 8 números.");
+            return;
+        }
+
+        resultBox.style.display = 'none';
+        loader.style.display = 'block';
+
+        try {
+            const response = await fetch(`https://viacep.com.br/ws/${cepInput}/json/`);
+            const data = await response.json();
+
+            loader.style.display = 'none';
+
+            if (data.erro) {
+                alert("CEP não encontrado na base de dados!");
+                return;
+            }
+
+            const regra = definirPrecoPorRegiao(cepInput, data.uf);
+
+            const textoValor = regra.valor === 0 
+                ? "GRÁTIS" 
+                : `R$ ${regra.valor.toFixed(2).replace('.', ',')}`;
+
+            resultBox.style.display = 'block';
+
+            resultBox.innerHTML = `
+                <div class="location-info">📍 ${data.logradouro || 'Endereço Geral'}, ${data.bairro || ''}</div>
+                <div class="location-info">${data.localidade} - ${data.uf}</div>
+                <br>
+                <span class="region-badge">${regra.nomeRegiao}</span>
+                <div class="frete-price">
+                    <span class="frete-label">Valor do envio:</span>
+                    <span>${textoValor}</span>
+                </div>
+                <p style="margin-top:15px; font-size:0.8rem; color:#94a3b8; font-weight: 500;">
+                    Prazo estimado: ${regra.prazo}
+                </p>
+            `;
+
+        } catch (error) {
+            loader.style.display = 'none';
+            alert("Erro de conexão. Tente novamente.");
+            console.error(error);
+        }
+    }
+
+    function definirPrecoPorRegiao(cepString, uf) {
+        // Pega os 5 primeiros dígitos do CEP para validação de região
+        const cep = parseInt(cepString.substring(0,5));
+
+        // CORREÇÃO: CEPs de Mogi das Cruzes vão de 08700 a 08899
+        if (cep >= 8700 && cep <= 8899) {
+            return { valor: 0, nomeRegiao: "Mogi das Cruzes (Local)", prazo: "1 dia útil" };
+        }
+
+        if (cep >= 1000 && cep <= 9999) {
+            return { valor: 15.00, nomeRegiao: "São Paulo - Capital/RM", prazo: "2 dias úteis" };
+        }
+
+        if (cep >= 11000 && cep <= 11999) {
+            return { valor: 22.00, nomeRegiao: "Litoral Paulista", prazo: "3 dias úteis" };
+        }
+
+        if (uf === 'SP') {
+            return { valor: 25.00, nomeRegiao: "Interior de SP", prazo: "3 a 4 dias úteis" };
+        }
+
+        if (uf === 'RJ' || uf === 'ES') {
+            return { valor: 35.00, nomeRegiao: "Sudeste (RJ/ES)", prazo: "5 dias úteis" };
+        }
+
+        if (uf === 'MG') {
+            return { valor: 30.00, nomeRegiao: "Minas Gerais", prazo: "4 dias úteis" };
+        }
+
+        if (['PR','SC','RS'].includes(uf)) {
+            return { valor: 45.00, nomeRegiao: "Região Sul", prazo: "6 dias úteis" };
+        }
+
+        if (['BA','SE','AL','PE','PB','RN','CE','PI','MA','AM','RR','AP','PA','TO','RO','AC'].includes(uf)) {
+            return { valor: 65.00, nomeRegiao: "Norte / Nordeste", prazo: "8 a 12 dias úteis" };
+        }
+
+        return { valor: 50.00, nomeRegiao: "Centro-Oeste", prazo: "6 a 8 dias úteis" };
+    }
+
+    // Máscara de CEP eprimorada
+    document.getElementById('cepInput').addEventListener('input', function(e) {
+        let v = e.target.value.replace(/\D/g,""); // Remove tudo que não é número
+        if (v.length > 5) {
+            v = v.replace(/^(\d{5})(\d{1,3})/, "$1-$2"); // Coloca o traço após o 5º dígito
+        }
+        e.target.value = v;
+    });
+
+    // Permite calcular apertando a tecla "Enter"
+    document.getElementById('cepInput').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            calcularFrete();
+        }
+    });
+</script>
+
+</body>
+</html>
